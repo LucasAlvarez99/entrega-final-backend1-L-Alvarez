@@ -34,7 +34,7 @@
 npm install
 
 # 2. Crear archivo .env (copiar desde .env.example)
-cp .env
+cp .env.example .env
 # Editar .env y completar MONGODB_URI con tu string de conexión de Atlas
 
 # 3. Iniciar el servidor
@@ -140,6 +140,7 @@ entrega-final/
 ├── app.js                        ← Servidor principal
 ├── package.json
 ├── .env                          ← Variables de entorno (NO subir a Git)
+├── .env.example                  ← Plantilla del .env
 ├── .gitignore
 └── src/
     ├── config/

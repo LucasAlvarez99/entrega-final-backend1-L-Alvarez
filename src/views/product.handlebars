@@ -1,108 +1,66 @@
 <style>
   .back-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    color: #777;
-    text-decoration: none;
-    font-size: 0.88rem;
-    margin-bottom: 1.5rem;
-    transition: color 0.2s;
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    color: #777; text-decoration: none; font-size: 0.88rem;
+    margin-bottom: 1.5rem; transition: color 0.2s;
   }
   .back-link:hover { color: #e94560; }
 
   .product-detail {
-    background: white;
-    border-radius: 14px;
-    padding: 2.5rem;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-    max-width: 700px;
+    background: white; border-radius: 14px;
+    padding: 2.5rem; box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    max-width: 720px;
   }
-  .product-detail .badge {
-    display: inline-block;
-    background: #eef0ff;
-    color: #4a4fb7;
-    padding: 4px 14px;
-    border-radius: 20px;
-    font-size: 0.75rem;
-    font-weight: 700;
-    margin-bottom: 1rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+  .badge {
+    display: inline-block; background: #eef0ff; color: #4a4fb7;
+    padding: 4px 14px; border-radius: 20px; font-size: 0.75rem;
+    font-weight: 700; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.06em;
   }
-  .product-detail h2 {
-    font-size: 2rem;
-    color: #1a1a2e;
-    margin-bottom: 0.6rem;
-    letter-spacing: -0.02em;
-  }
-  .product-detail .description {
-    color: #666;
-    line-height: 1.7;
-    margin-bottom: 1.5rem;
-    font-size: 0.95rem;
-  }
+  .product-detail h2 { font-size: 2rem; color: #1a1a2e; margin-bottom: 0.6rem; }
+  .description { color: #666; line-height: 1.7; margin-bottom: 1.5rem; font-size: 0.95rem; }
+  .price-big { font-size: 2.2rem; font-weight: 900; color: #e94560; margin-bottom: 1.5rem; }
+
   .detail-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1rem;
-    margin-bottom: 2rem;
-    background: #f8f9fa;
-    border-radius: 10px;
-    padding: 1.2rem;
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 1rem; margin-bottom: 2rem;
+    background: #f8f9fa; border-radius: 10px; padding: 1.2rem;
   }
   .detail-item label {
-    display: block;
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: #aaa;
-    margin-bottom: 3px;
-    font-weight: 600;
+    display: block; font-size: 0.7rem; text-transform: uppercase;
+    letter-spacing: 0.08em; color: #aaa; margin-bottom: 3px; font-weight: 600;
   }
-  .detail-item .value {
-    font-size: 1rem;
-    font-weight: 600;
-    color: #1a1a2e;
-  }
-  .price-big {
-    font-size: 2.2rem;
-    font-weight: 900;
-    color: #e94560;
-    margin-bottom: 1.5rem;
-  }
-  .stock-badge {
-    display: inline-block;
-    padding: 4px 12px;
-    border-radius: 20px;
-    font-size: 0.8rem;
-    font-weight: 600;
-  }
+  .detail-item .value { font-size: 1rem; font-weight: 600; color: #1a1a2e; }
+  .stock-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
   .stock-ok { background: #e8f5e9; color: #388e3c; }
   .stock-low { background: #fff3e0; color: #f57c00; }
   .stock-none { background: #ffebee; color: #c62828; }
 
-  .btn-add-big {
-    width: 100%;
-    max-width: 300px;
-    padding: 0.9rem 2rem;
-    background: #e94560;
-    color: white;
-    border: none;
-    border-radius: 10px;
-    font-size: 1rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.2s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
+  .qty-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+  .qty-row label { font-size: 0.85rem; color: #666; font-weight: 600; }
+  .qty-control { display: flex; align-items: center; gap: 0.5rem; }
+  .qty-btn {
+    width: 34px; height: 34px; border: 2px solid #ddd; background: white;
+    border-radius: 8px; cursor: pointer; font-size: 1.1rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; transition: all 0.15s;
   }
-  .btn-add-big:hover { background: #c0392b; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(233,69,96,0.3); }
+  .qty-btn:hover { border-color: #e94560; color: #e94560; }
+  #qty-value {
+    min-width: 40px; text-align: center; font-size: 1.1rem;
+    font-weight: 700; color: #1a1a2e;
+  }
+
+  .btn-add-big {
+    padding: 0.9rem 2.5rem; background: #e94560; color: white;
+    border: none; border-radius: 10px; font-size: 1rem; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+    display: inline-flex; align-items: center; gap: 0.5rem;
+  }
+  .btn-add-big:hover { background: #c0392b; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(233,69,96,0.35); }
   .btn-add-big:disabled { background: #ccc; cursor: not-allowed; transform: none; box-shadow: none; }
 
-  #msg { margin-top: 0.8rem; font-size: 0.88rem; color: #388e3c; font-weight: 600; min-height: 1.2rem; }
+  #msg { margin-top: 0.8rem; font-size: 0.9rem; font-weight: 600; min-height: 1.2rem; }
+  #msg.ok { color: #388e3c; }
+  #msg.err { color: #c62828; }
 </style>
 
 <a href="/products" class="back-link">← Volver al catálogo</a>
@@ -111,7 +69,6 @@
   <span class="badge">{{product.category}}</span>
   <h2>{{product.title}}</h2>
   <p class="description">{{product.description}}</p>
-
   <p class="price-big">${{product.price}}</p>
 
   <div class="detail-grid">
@@ -133,54 +90,74 @@
     </div>
     <div class="detail-item">
       <label>Estado</label>
-      <span class="value">{{#if product.status}}Activo{{else}}Inactivo{{/if}}</span>
+      <span class="value">{{#if product.status}}✅ Activo{{else}}❌ Inactivo{{/if}}</span>
     </div>
     <div class="detail-item">
-      <label>ID</label>
-      <span class="value" style="font-size:0.75rem;color:#aaa">{{product._id}}</span>
+      <label>ID del producto</label>
+      <span class="value" style="font-size:0.72rem;color:#bbb;word-break:break-all">{{product._id}}</span>
     </div>
   </div>
 
-  <button class="btn-add-big" id="btn-add" onclick="addToCart('{{product._id}}')" {{#unless product.status}}disabled{{/unless}}>
+  {{#if product.status}}
+  <div class="qty-row">
+    <label>Cantidad:</label>
+    <div class="qty-control">
+      <button class="qty-btn" onclick="changeQty(-1)">−</button>
+      <span id="qty-value">1</span>
+      <button class="qty-btn" onclick="changeQty(1)">+</button>
+    </div>
+  </div>
+  <button class="btn-add-big" id="btn-add" onclick="addToCart('{{product._id}}')">
     🛒 Agregar al carrito
   </button>
+  {{else}}
+  <button class="btn-add-big" disabled>Sin stock</button>
+  {{/if}}
+
   <p id="msg"></p>
 </div>
 
 <script>
-  let cartId = sessionStorage.getItem('cartId');
+  let qty = 1;
+
+  function changeQty(delta) {
+    qty = Math.max(1, qty + delta);
+    document.getElementById('qty-value').textContent = qty;
+  }
 
   async function addToCart(productId) {
     const btn = document.getElementById('btn-add');
     const msg = document.getElementById('msg');
     btn.disabled = true;
-    btn.textContent = 'Agregando...';
+    btn.innerHTML = '⏳ Agregando...';
+    msg.textContent = '';
+    msg.className = '';
 
     try {
-      if (!cartId) {
-        const res = await fetch('/api/carts', { method: 'POST' });
-        const data = await res.json();
-        cartId = data.payload._id;
-        sessionStorage.setItem('cartId', cartId);
+      const cartId = await getOrCreateCart();
+
+      // Agregar la cantidad seleccionada (una llamada por unidad o directo si qty=1)
+      for (let i = 0; i < qty; i++) {
+        await fetch(`/api/carts/${cartId}/products/${productId}`, { method: 'POST' });
       }
 
-      const res = await fetch(`/api/carts/${cartId}/products/${productId}`, { method: 'POST' });
-      if (!res.ok) throw new Error('Error al agregar el producto');
+      updateCartCount();
 
-      msg.textContent = '✅ Producto agregado al carrito';
-      btn.textContent = '✓ Agregado';
+      msg.textContent = `✅ ${qty} unidad${qty > 1 ? 'es' : ''} agregada${qty > 1 ? 's' : ''} al carrito`;
+      msg.className = 'ok';
+      btn.innerHTML = '✓ Agregado';
       btn.style.background = '#388e3c';
+
       setTimeout(() => {
         btn.disabled = false;
-        btn.textContent = '🛒 Agregar al carrito';
+        btn.innerHTML = '🛒 Agregar al carrito';
         btn.style.background = '';
-        msg.textContent = '';
-      }, 2000);
+      }, 2500);
     } catch (err) {
-      msg.style.color = '#c62828';
       msg.textContent = '❌ ' + err.message;
+      msg.className = 'err';
       btn.disabled = false;
-      btn.textContent = '🛒 Agregar al carrito';
+      btn.innerHTML = '🛒 Agregar al carrito';
     }
   }
 </script>
