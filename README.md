@@ -34,7 +34,7 @@
 npm install
 
 # 2. Crear archivo .env (copiar desde .env.example)
-cp .env.example .env
+cp .env
 # Editar .env y completar MONGODB_URI con tu string de conexión de Atlas
 
 # 3. Iniciar el servidor
@@ -42,21 +42,6 @@ npm start
 
 # O con auto-reload
 npm run dev
-```
-
----
-
-## ⚙️ Configuración de MongoDB Atlas
-
-1. Ir a [https://cloud.mongodb.com](https://cloud.mongodb.com)
-2. Crear un cluster gratuito (M0)
-3. En **Database Access**: crear usuario con contraseña
-4. En **Network Access**: agregar tu IP (o `0.0.0.0/0` para desarrollo)
-5. En **Connect → Drivers**: copiar el string de conexión
-6. Pegarlo en `.env`:
-
-```
-MONGODB_URI=mongodb+srv://usuario:password@cluster0.xxxxx.mongodb.net/ecommerce?retryWrites=true&w=majority
 ```
 
 ---
@@ -155,7 +140,6 @@ entrega-final/
 ├── app.js                        ← Servidor principal
 ├── package.json
 ├── .env                          ← Variables de entorno (NO subir a Git)
-├── .env.example                  ← Plantilla del .env
 ├── .gitignore
 └── src/
     ├── config/
