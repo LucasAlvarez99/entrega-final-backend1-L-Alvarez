@@ -1,0 +1,224 @@
+<style>
+  .cart-header { margin-bottom: 1.5rem; }
+  .cart-header h2 { font-size: 1.8rem; color: #1a1a2e; }
+  .cart-header p { color: #888; font-size: 0.88rem; margin-top: 0.3rem; font-family: monospace; }
+
+  .cart-table {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+  }
+  .cart-table table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .cart-table th {
+    background: #1a1a2e;
+    color: white;
+    padding: 0.9rem 1.2rem;
+    text-align: left;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .cart-table td {
+    padding: 1rem 1.2rem;
+    border-bottom: 1px solid #f0f0f0;
+    vertical-align: middle;
+    font-size: 0.9rem;
+  }
+  .cart-table tr:last-child td { border-bottom: none; }
+  .cart-table tr:hover td { background: #fafafa; }
+
+  .product-name { font-weight: 600; color: #1a1a2e; }
+  .product-cat { font-size: 0.75rem; color: #aaa; margin-top: 2px; }
+  .price { color: #e94560; font-weight: 700; }
+  .subtotal { font-weight: 700; color: #1a1a2e; }
+
+  .qty-control { display: flex; align-items: center; gap: 0.5rem; }
+  .qty-btn {
+    width: 28px; height: 28px;
+    border: 1px solid #ddd;
+    background: white;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .qty-btn:hover { background: #e94560; color: white; border-color: #e94560; }
+  .qty-display { min-width: 28px; text-align: center; font-weight: 600; }
+
+  .btn-remove {
+    background: #ffebee;
+    color: #c62828;
+    border: none;
+    border-radius: 6px;
+    padding: 5px 10px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .btn-remove:hover { background: #c62828; color: white; }
+
+  .cart-summary {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+    max-width: 400px;
+    margin-left: auto;
+  }
+  .summary-row { display: flex; justify-content: space-between; margin-bottom: 0.6rem; font-size: 0.9rem; color: #666; }
+  .summary-total {
+    display: flex;
+    justify-content: space-between;
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: #1a1a2e;
+    padding-top: 0.8rem;
+    border-top: 2px solid #f0f0f0;
+    margin-top: 0.5rem;
+  }
+  .summary-total span { color: #e94560; }
+
+  .btn-clear-cart {
+    width: 100%;
+    margin-top: 1rem;
+    padding: 0.8rem;
+    background: #ffebee;
+    color: #c62828;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-clear-cart:hover { background: #c62828; color: white; }
+
+  .empty-cart { text-align: center; padding: 4rem; color: #aaa; }
+  .empty-cart p { font-size: 1.1rem; margin-bottom: 1rem; }
+  .empty-cart a {
+    display: inline-block;
+    padding: 0.7rem 1.5rem;
+    background: #e94560;
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: background 0.2s;
+  }
+  .empty-cart a:hover { background: #c0392b; }
+</style>
+
+<div class="cart-header">
+  <h2>🛒 Mi Carrito</h2>
+  <p>ID: {{cartId}}</p>
+</div>
+
+{{#if cart.products.length}}
+
+  <div class="cart-table">
+    <table>
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th>Precio unit.</th>
+          <th>Cantidad</th>
+          <th>Subtotal</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody id="cart-body">
+        {{#each cart.products}}
+        <tr id="row-{{this.product._id}}">
+          <td>
+            <div class="product-name">{{this.product.title}}</div>
+            <div class="product-cat">{{this.product.category}}</div>
+          </td>
+          <td class="price">${{this.product.price}}</td>
+          <td>
+            <div class="qty-control">
+              <button class="qty-btn" onclick="updateQty('{{../cartId}}', '{{this.product._id}}', {{this.quantity}}, -1)">−</button>
+              <span class="qty-display" id="qty-{{this.product._id}}">{{this.quantity}}</span>
+              <button class="qty-btn" onclick="updateQty('{{../cartId}}', '{{this.product._id}}', {{this.quantity}}, 1)">+</button>
+            </div>
+          </td>
+          <td class="subtotal" id="sub-{{this.product._id}}">${{multiply this.product.price this.quantity}}</td>
+          <td>
+            <button class="btn-remove" onclick="removeProduct('{{../cartId}}', '{{this.product._id}}')">🗑 Eliminar</button>
+          </td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="cart-summary">
+    <div class="summary-row">
+      <span>Productos</span>
+      <span>{{cart.products.length}}</span>
+    </div>
+    <div class="summary-total">
+      <span>Total</span>
+      <span id="total-display">${{total}}</span>
+    </div>
+    <button class="btn-clear-cart" onclick="clearCart('{{cartId}}')">🗑 Vaciar carrito</button>
+  </div>
+
+{{else}}
+  <div class="empty-cart">
+    <p>😕 Tu carrito está vacío</p>
+    <a href="/products">Ver productos</a>
+  </div>
+{{/if}}
+
+<script>
+  const CART_ID = '{{cartId}}';
+
+  async function removeProduct(cartId, productId) {
+    if (!confirm('¿Eliminar este producto del carrito?')) return;
+    try {
+      const res = await fetch(`/api/carts/${cartId}/products/${productId}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('Error al eliminar');
+      location.reload();
+    } catch (err) {
+      alert('Error: ' + err.message);
+    }
+  }
+
+  async function updateQty(cartId, productId, currentQty, delta) {
+    const newQty = currentQty + delta;
+    if (newQty < 1) {
+      removeProduct(cartId, productId);
+      return;
+    }
+    try {
+      const res = await fetch(`/api/carts/${cartId}/products/${productId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ quantity: newQty })
+      });
+      if (!res.ok) throw new Error('Error al actualizar');
+      location.reload();
+    } catch (err) {
+      alert('Error: ' + err.message);
+    }
+  }
+
+  async function clearCart(cartId) {
+    if (!confirm('¿Vaciar todo el carrito?')) return;
+    try {
+      const res = await fetch(`/api/carts/${cartId}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('Error al vaciar');
+      location.reload();
+    } catch (err) {
+      alert('Error: ' + err.message);
+    }
+  }
+</script>

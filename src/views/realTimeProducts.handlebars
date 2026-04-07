@@ -1,0 +1,99 @@
+<style>
+  .layout { display: grid; grid-template-columns: 1fr 320px; gap: 1.5rem; align-items: start; }
+  .section-title { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1rem; }
+  .section-title h2 { font-size: 1.5rem; color: #1a1a2e; }
+  .ws-badge { background: #e8f5e9; color: #388e3c; padding: 3px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 600; }
+  .dot { display: inline-block; width: 8px; height: 8px; background: #4caf50; border-radius: 50%; margin-right: 4px; }
+
+  .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+  .product-card { background: white; border-radius: 10px; padding: 1.1rem; box-shadow: 0 2px 8px rgba(0,0,0,0.07); position: relative; }
+  .product-card h3 { color: #1a1a2e; font-size: 0.95rem; margin-bottom: 0.3rem; }
+  .product-card .price { font-size: 1.1rem; font-weight: 700; color: #e94560; margin: 0.4rem 0; }
+  .product-card .meta { font-size: 0.78rem; color: #888; }
+  .badge { display: inline-block; background: #eef0ff; color: #4a4fb7; padding: 2px 8px; border-radius: 12px; font-size: 0.7rem; font-weight: 600; margin-bottom: 0.4rem; }
+  .btn-delete { position: absolute; top: 0.7rem; right: 0.7rem; background: #ffebee; color: #c62828; border: none; border-radius: 6px; padding: 3px 8px; cursor: pointer; font-size: 0.75rem; transition: all 0.2s; }
+  .btn-delete:hover { background: #c62828; color: white; }
+  .empty { text-align: center; color: #aaa; padding: 3rem; }
+
+  .form-card { background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.07); position: sticky; top: 1rem; }
+  .form-card h3 { margin-bottom: 1rem; color: #1a1a2e; font-size: 1rem; }
+  .form-card label { display: block; font-size: 0.78rem; color: #666; font-weight: 600; margin-bottom: 3px; margin-top: 0.7rem; }
+  .form-card input { width: 100%; padding: 0.45rem 0.7rem; border: 1px solid #ddd; border-radius: 6px; font-size: 0.85rem; transition: border-color 0.2s; }
+  .form-card input:focus { outline: none; border-color: #e94560; }
+  .btn-submit { width: 100%; margin-top: 1rem; padding: 0.6rem; background: #e94560; color: white; border: none; border-radius: 8px; font-size: 0.9rem; font-weight: 700; cursor: pointer; transition: background 0.2s; }
+  .btn-submit:hover { background: #c0392b; }
+  #error-msg { color: #c62828; font-size: 0.78rem; margin-top: 0.5rem; display: none; }
+</style>
+
+<div class="layout">
+  <div>
+    <div class="section-title">
+      <h2>⚡ Productos en Tiempo Real</h2>
+      <span class="ws-badge"><span class="dot"></span>WebSocket</span>
+    </div>
+    <div id="products-container">
+      <p class="empty">Conectando...</p>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <h3>➕ Nuevo Producto</h3>
+    <label>Título *</label><input type="text" id="title" placeholder="Ej: Laptop HP">
+    <label>Descripción *</label><input type="text" id="description" placeholder="Ej: 15 pulgadas FHD">
+    <label>Código *</label><input type="text" id="code" placeholder="Ej: LAP001">
+    <label>Precio *</label><input type="number" id="price" placeholder="45000" min="0">
+    <label>Stock *</label><input type="number" id="stock" placeholder="10" min="0">
+    <label>Categoría *</label><input type="text" id="category" placeholder="Electrónica">
+    <p id="error-msg"></p>
+    <button class="btn-submit" onclick="submitProduct()">Crear Producto</button>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  const socket = io();
+
+  socket.on('updateProducts', (products) => renderProducts(products));
+  socket.on('productError', ({ message }) => showError(message));
+
+  function renderProducts(products) {
+    const c = document.getElementById('products-container');
+    if (!products.length) {
+      c.innerHTML = '<p class="empty">No hay productos. ¡Agregá el primero!</p>';
+      return;
+    }
+    c.innerHTML = `<div class="products-grid">${products.map(p => `
+      <div class="product-card">
+        <button class="btn-delete" onclick="deleteProduct('${p._id}')">✕</button>
+        <span class="badge">${p.category}</span>
+        <h3>${p.title}</h3>
+        <p class="meta">${p.description}</p>
+        <p class="price">$${p.price.toLocaleString('es-AR')}</p>
+        <p class="meta">Código: <strong>${p.code}</strong> · Stock: ${p.stock}</p>
+      </div>`).join('')}
+    </div>`;
+  }
+
+  function submitProduct() {
+    const g = (id) => document.getElementById(id).value.trim();
+    const price = parseFloat(g('price'));
+    const stock = parseInt(g('stock'));
+    if (!g('title') || !g('description') || !g('code') || !g('category') || isNaN(price) || isNaN(stock)) {
+      showError('Completá todos los campos obligatorios.');
+      return;
+    }
+    socket.emit('createProduct', { title: g('title'), description: g('description'), code: g('code'), price, stock, category: g('category') });
+    ['title','description','code','price','stock','category'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('error-msg').style.display = 'none';
+  }
+
+  function deleteProduct(id) {
+    if (confirm('¿Eliminar este producto?')) socket.emit('deleteProduct', id);
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('error-msg');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+</script>

@@ -1,0 +1,186 @@
+<style>
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: #777;
+    text-decoration: none;
+    font-size: 0.88rem;
+    margin-bottom: 1.5rem;
+    transition: color 0.2s;
+  }
+  .back-link:hover { color: #e94560; }
+
+  .product-detail {
+    background: white;
+    border-radius: 14px;
+    padding: 2.5rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    max-width: 700px;
+  }
+  .product-detail .badge {
+    display: inline-block;
+    background: #eef0ff;
+    color: #4a4fb7;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .product-detail h2 {
+    font-size: 2rem;
+    color: #1a1a2e;
+    margin-bottom: 0.6rem;
+    letter-spacing: -0.02em;
+  }
+  .product-detail .description {
+    color: #666;
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+    font-size: 0.95rem;
+  }
+  .detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 1.2rem;
+  }
+  .detail-item label {
+    display: block;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #aaa;
+    margin-bottom: 3px;
+    font-weight: 600;
+  }
+  .detail-item .value {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1a1a2e;
+  }
+  .price-big {
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: #e94560;
+    margin-bottom: 1.5rem;
+  }
+  .stock-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .stock-ok { background: #e8f5e9; color: #388e3c; }
+  .stock-low { background: #fff3e0; color: #f57c00; }
+  .stock-none { background: #ffebee; color: #c62828; }
+
+  .btn-add-big {
+    width: 100%;
+    max-width: 300px;
+    padding: 0.9rem 2rem;
+    background: #e94560;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  .btn-add-big:hover { background: #c0392b; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(233,69,96,0.3); }
+  .btn-add-big:disabled { background: #ccc; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  #msg { margin-top: 0.8rem; font-size: 0.88rem; color: #388e3c; font-weight: 600; min-height: 1.2rem; }
+</style>
+
+<a href="/products" class="back-link">← Volver al catálogo</a>
+
+<div class="product-detail">
+  <span class="badge">{{product.category}}</span>
+  <h2>{{product.title}}</h2>
+  <p class="description">{{product.description}}</p>
+
+  <p class="price-big">${{product.price}}</p>
+
+  <div class="detail-grid">
+    <div class="detail-item">
+      <label>Código</label>
+      <span class="value">{{product.code}}</span>
+    </div>
+    <div class="detail-item">
+      <label>Stock</label>
+      <span class="value">
+        {{#if (gt product.stock 5)}}
+          <span class="stock-badge stock-ok">{{product.stock}} disponibles</span>
+        {{else if (gt product.stock 0)}}
+          <span class="stock-badge stock-low">Solo {{product.stock}} quedan</span>
+        {{else}}
+          <span class="stock-badge stock-none">Sin stock</span>
+        {{/if}}
+      </span>
+    </div>
+    <div class="detail-item">
+      <label>Estado</label>
+      <span class="value">{{#if product.status}}Activo{{else}}Inactivo{{/if}}</span>
+    </div>
+    <div class="detail-item">
+      <label>ID</label>
+      <span class="value" style="font-size:0.75rem;color:#aaa">{{product._id}}</span>
+    </div>
+  </div>
+
+  <button class="btn-add-big" id="btn-add" onclick="addToCart('{{product._id}}')" {{#unless product.status}}disabled{{/unless}}>
+    🛒 Agregar al carrito
+  </button>
+  <p id="msg"></p>
+</div>
+
+<script>
+  let cartId = sessionStorage.getItem('cartId');
+
+  async function addToCart(productId) {
+    const btn = document.getElementById('btn-add');
+    const msg = document.getElementById('msg');
+    btn.disabled = true;
+    btn.textContent = 'Agregando...';
+
+    try {
+      if (!cartId) {
+        const res = await fetch('/api/carts', { method: 'POST' });
+        const data = await res.json();
+        cartId = data.payload._id;
+        sessionStorage.setItem('cartId', cartId);
+      }
+
+      const res = await fetch(`/api/carts/${cartId}/products/${productId}`, { method: 'POST' });
+      if (!res.ok) throw new Error('Error al agregar el producto');
+
+      msg.textContent = '✅ Producto agregado al carrito';
+      btn.textContent = '✓ Agregado';
+      btn.style.background = '#388e3c';
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.textContent = '🛒 Agregar al carrito';
+        btn.style.background = '';
+        msg.textContent = '';
+      }, 2000);
+    } catch (err) {
+      msg.style.color = '#c62828';
+      msg.textContent = '❌ ' + err.message;
+      btn.disabled = false;
+      btn.textContent = '🛒 Agregar al carrito';
+    }
+  }
+</script>
